@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18231d"><meta name="description" content="Offline WorldBox world editor and native save-file terrain painter">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<title>WorldBox World Foundry</title>
+<style>
+:root{--bg:#101713;--panel:#1b2820;--panel2:#243329;--line:#3a4c3e;--gold:#d5ad62;--text:#f0eadb;--muted:#a9b5a7;--green:#739b70;--red:#bd7864}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{color:var(--text);background:#2b3b30;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}button:hover{border-color:var(--gold)}button.active{background:#725b32;border-color:var(--gold)}button:disabled{opacity:.4;cursor:not-allowed}
+#app{height:100dvh;display:grid;grid-template-rows:56px 1fr 34px}
+header{display:flex;align-items:center;gap:12px;padding:0 14px;background:#18231d;border-bottom:1px solid var(--line);z-index:3}
+.brand{display:flex;align-items:center;gap:9px;min-width:190px}.sigil{width:34px;height:34px;border:1px solid var(--gold);border-radius:9px;display:grid;place-items:center;color:var(--gold);font-size:20px;background:#26352a}
+.brand strong{letter-spacing:1.4px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.top-actions{display:flex;gap:6px;align-items:center;flex:1;justify-content:flex-end}.top-actions button{white-space:nowrap}
+main{min-height:0;display:grid;grid-template-columns:235px minmax(0,1fr) 260px;gap:0}
+.panel{background:var(--panel);overflow:auto;padding:13px;border-right:1px solid var(--line)}.right{border-right:0;border-left:1px solid var(--line)}
+h3{margin:2px 0 10px;font-size:11px;letter-spacing:1.4px;color:var(--gold);text-transform:uppercase}
+.group{margin-bottom:17px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tool{min-height:48px;text-align:left;font-size:12px}.tool span{display:block;font-size:17px;margin-bottom:2px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}input[type=range]{width:100%;accent-color:var(--gold)}input[type=number],select{width:100%;background:#111b15;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px}
+.workspace{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:42px 1fr 38px;background:#0d130f}
+.canvasbar,.status{display:flex;align-items:center;gap:8px;padding:0 12px;background:#17221b;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.canvasbar .spacer{flex:1}.canvas-wrap{position:relative;overflow:auto;display:grid;place-items:center;background-color:#111a14;background-image:radial-gradient(#29372d 1px,transparent 1px);background-size:18px 18px;touch-action:pan-x pan-y}
+#map{image-rendering:pixelated;max-width:100%;max-height:100%;width:min(100%,1000px);height:auto;aspect-ratio:1/1;box-shadow:0 12px 50px #0009;touch-action:none}
+.status{border-top:1px solid var(--line);border-bottom:0;justify-content:space-between}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:6px}.swatch{display:flex;align-items:center;gap:7px;text-align:left;padding:6px;font-size:11px;min-width:0}.chip{width:18px;height:18px;border-radius:4px;border:1px solid #ffffff55;flex:none}
+.note{color:var(--muted);font-size:11px;line-height:1.5}.sectionline{border:0;border-top:1px solid var(--line);margin:13px 0}
+#toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#26372b;border:1px solid var(--gold);border-radius:9px;padding:9px 14px;z-index:9;display:none;box-shadow:0 8px 30px #0008;max-width:90vw}
+#mobileTools{display:none}.wide{display:inline}
+input[type=file]{display:none}.pill{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:3px 6px;border-radius:20px}
+@media(max-width:900px){main{grid-template-columns:185px minmax(0,1fr)}.right{display:none}.brand{min-width:unset}.brand small{display:none}}
+@media(max-width:560px){#app{grid-template-rows:52px 1fr 32px}header{padding:0 8px;gap:7px}.brand strong{font-size:11px}.sigil{width:30px;height:30px}.top-actions{gap:4px}.top-actions button{padding:7px;font-size:11px}.wide{display:none}main{grid-template-columns:1fr;grid-template-rows:1fr}.left{display:none}.workspace{grid-row:1;grid-template-rows:38px 1fr 34px}.canvasbar{padding:0 7px}.canvasbar button{padding:6px 8px;font-size:11px}#map{width:min(100vw,100%);max-height:100%}#mobileTools{display:flex;position:fixed;bottom:40px;left:8px;right:8px;justify-content:center;gap:5px;z-index:4;pointer-events:none}#mobileTools button{pointer-events:auto;box-shadow:0 4px 16px #0009;padding:9px 11px}.status{font-size:10px;padding:0 7px}}
+</style></head><body>
+<div id="app">
+<header><div class="brand"><div class="sigil">✥</div><div><strong>WORLD FOUNDRY</strong><small>WORLDBOX WORLD STUDIO</small></div></div>
+<div class="top-actions">
+<button id="openBtn">↥ <span class="wide">Open .wbox</span></button><button id="undoBtn" disabled>↶</button><button id="redoBtn" disabled>↷</button><button id="saveProjectBtn">▣ <span class="wide">Project</span></button><button id="exportBtn" disabled>⇩ <span class="wide">Export .wbox</span></button><button id="installBtn" hidden>＋ Install</button>
+</div></header>
+<main>
+<aside class="panel left">
+<div class="group"><h3>Editing tools</h3><div class="tools">
+<button class="tool active" data-tool="paint"><span>✿</span>Tile brush</button><button class="tool" data-tool="raise"><span>⛰</span>Raise class</button>
+<button class="tool" data-tool="lower"><span>⌄</span>Lower class</button><button class="tool" data-tool="smooth"><span>◌</span>Smooth classes</button>
+<button class="tool" data-tool="fill"><span>▧</span>Fill region</button><button class="tool" data-tool="eyedrop"><span>⌖</span>Pick tile</button>
+</div></div>
+<div class="group"><h3>Brush settings</h3><label>Brush radius <b id="sizeVal">8</b></label><input id="brushSize" type="range" min="1" max="40" value="8"><label>Strength <b id="strengthVal">100%</b></label><input id="strength" type="range" min="1" max="100" value="100"><label>Brush shape</label><select id="brushShape"><option value="circle">Circle</option><option value="square">Square</option></select></div>
+<div class="group"><h3>WorldBox file</h3><div class="note" id="fileStatus">No native save loaded. Open a .wbox file to enable compatible editing and export.</div><label>Map grid</label><div id="gridInfo">—</div><label>Save version</label><div id="versionInfo">—</div></div>
+<div class="group"><h3>Tools</h3><button id="generateBtn" style="width:100%" disabled>✧ Generate island (native template required)</button><p class="note">Generation writes only terrain palette IDs found in the loaded save. It does not invent tile identifiers.</p></div>
+</aside>
+<section class="workspace"><div class="canvasbar"><span>WORLD CANVAS</span><span id="dimensions">Open a .wbox save</span><span class="spacer"></span><button id="zoomOut">−</button><button id="zoomIn">＋</button><button id="fitBtn">Fit</button></div>
+<div class="canvas-wrap" id="canvasWrap"><canvas id="map" width="512" height="512"></canvas></div><div class="status"><span id="statusText">Open a WorldBox save to begin</span><span id="coordText">—</span></div></section>
+<aside class="panel right"><div class="group"><h3>WorldBox tile palette</h3><div class="swatches" id="palette"></div></div><hr class="sectionline"><div class="group"><h3>Selected tile</h3><div id="selectedName">—</div><p class="note">Labels are read from the loaded save's tileMap. Swatch colors are editor visualization colors, not claimed game-native hex colors.</p></div><hr class="sectionline"><div class="group"><h3>Validation</h3><div id="validation" class="note">Waiting for file.</div></div></aside>
+</main>
+<div id="mobileTools"><button data-tool="paint">✿</button><button data-tool="raise">⛰</button><button data-tool="lower">⌄</button><button data-tool="smooth">◌</button><button data-tool="eyedrop">⌖</button></div>
+<input type="file" id="fileInput" accept=".wbox,application/octet-stream"><div id="toast"></div></div>
+<script src="app.js"></script></body></html>
